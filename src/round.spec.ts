@@ -28,8 +28,8 @@ describe("round", function () {
   it("should round(84.45, -1) = 80", function () {
     expect(roundOff("84.45", -1)).toBe("80");
   });
-  it("should round(87.45, -2) = 0", function () {
-    expect(roundOff("87.45", -2)).toBe("0");
+  it("should round(87.45, -2) = 100", function () {
+    expect(roundOff("87.45", -2)).toBe("100");
   });
   it("should round(87.45, -3) = 0", function () {
     expect(roundOff("87.45", -3)).toBe("0");
@@ -284,6 +284,88 @@ describe("round", function () {
     });
     it("should round(-3.5, 0) = -4", function () {
       expect(roundOff("-3.5", 0)).toBe("-4");
+    });
+  });
+
+  // Directed rounding modes with negative precision (round to tens, hundreds, thousands).
+  // Expected values produced by Python decimal.Decimal(v).quantize(Decimal('1e'+(-n)), rounding=<mode>).
+  describe("negative precision with directed rounding modes", function () {
+    it("should round(5, -1, UP) = 10", function () {
+      expect(roundOff("5", -1, RoundingModes.UP)).toBe("10");
+    });
+    it("should round(5, -1, CEILING) = 10", function () {
+      expect(roundOff("5", -1, RoundingModes.CEILING)).toBe("10");
+    });
+    it("should round(5, -1, FLOOR) = 0", function () {
+      expect(roundOff("5", -1, RoundingModes.FLOOR)).toBe("0");
+    });
+    it("should round(5, -1, DOWN) = 0", function () {
+      expect(roundOff("5", -1, RoundingModes.DOWN)).toBe("0");
+    });
+    it("should round(95, -2, HALF_UP) = 100", function () {
+      expect(roundOff("95", -2, RoundingModes.HALF_UP)).toBe("100");
+    });
+    it("should round(44, -2, UP) = 100", function () {
+      expect(roundOff("44", -2, RoundingModes.UP)).toBe("100");
+    });
+    it("should round(44, -2, CEILING) = 100", function () {
+      expect(roundOff("44", -2, RoundingModes.CEILING)).toBe("100");
+    });
+    it("should round(9324, -1, CEILING) = 9330", function () {
+      expect(roundOff("9324", -1, RoundingModes.CEILING)).toBe("9330");
+    });
+    it("should round(9324, -1, FLOOR) = 9320", function () {
+      expect(roundOff("9324", -1, RoundingModes.FLOOR)).toBe("9320");
+    });
+    it("should round(61739, -4, FLOOR) = 60000", function () {
+      expect(roundOff("61739", -4, RoundingModes.FLOOR)).toBe("60000");
+    });
+    it("should round(61739, -4, CEILING) = 70000", function () {
+      expect(roundOff("61739", -4, RoundingModes.CEILING)).toBe("70000");
+    });
+    it("should round(250, -2, HALF_UP) = 300", function () {
+      expect(roundOff("250", -2, RoundingModes.HALF_UP)).toBe("300");
+    });
+    it("should round(250, -2, HALF_DOWN) = 200", function () {
+      expect(roundOff("250", -2, RoundingModes.HALF_DOWN)).toBe("200");
+    });
+
+    // negative values: directed modes must round in the correct direction
+    it("should round(-5, -1, UP) = -10", function () {
+      expect(roundOff("-5", -1, RoundingModes.UP)).toBe("-10");
+    });
+    it("should round(-5, -1, CEILING) = 0", function () {
+      expect(roundOff("-5", -1, RoundingModes.CEILING)).toBe("0");
+    });
+    it("should round(-5, -1, FLOOR) = -10", function () {
+      expect(roundOff("-5", -1, RoundingModes.FLOOR)).toBe("-10");
+    });
+    it("should round(-5, -1, DOWN) = 0", function () {
+      expect(roundOff("-5", -1, RoundingModes.DOWN)).toBe("0");
+    });
+    it("should round(-44, -2, FLOOR) = -100", function () {
+      expect(roundOff("-44", -2, RoundingModes.FLOOR)).toBe("-100");
+    });
+    it("should round(-44, -2, CEILING) = 0", function () {
+      expect(roundOff("-44", -2, RoundingModes.CEILING)).toBe("0");
+    });
+    it("should round(-9324, -1, CEILING) = -9320", function () {
+      expect(roundOff("-9324", -1, RoundingModes.CEILING)).toBe("-9320");
+    });
+    it("should round(-29146074, -3, CEILING) = -29146000", function () {
+      expect(roundOff("-29146074", -3, RoundingModes.CEILING)).toBe("-29146000");
+    });
+    it("should round(-29146074, -3, FLOOR) = -29147000", function () {
+      expect(roundOff("-29146074", -3, RoundingModes.FLOOR)).toBe("-29147000");
+    });
+    it("should round(-61739, -4, FLOOR) = -70000", function () {
+      expect(roundOff("-61739", -4, RoundingModes.FLOOR)).toBe("-70000");
+    });
+    it("should round(-61739, -4, CEILING) = -60000", function () {
+      expect(roundOff("-61739", -4, RoundingModes.CEILING)).toBe("-60000");
+    });
+    it("should round(-250, -2, HALF_UP) = -300", function () {
+      expect(roundOff("-250", -2, RoundingModes.HALF_UP)).toBe("-300");
     });
   });
 

@@ -26,14 +26,16 @@ export function roundOff(input: number | string | bigint, n: number = 0, mode=Ro
     //handle case of -ve n: roundOff(12564,-2)=12600
     if (n < 0) {
         n = -n;
-        if (partInt.length <= n)
+        // left-pad so the last n integer digits sit below the rounding place
+        let padded = partInt.length < n ? new Array(n - partInt.length + 1).join('0') + partInt : partInt;
+        let prefix = padded.length > n ? padded.substr(0, padded.length - n) : '0';
+        input = prefix + '.' + padded.substr(padded.length - n) + (partDec || '');
+        // thread the sign through so directed modes round in the correct direction
+        prefix = roundOff((neg ? '-' : '') + input, 0, mode);
+        let rounded = prefix[0] === '-' ? prefix.substr(1) : prefix;
+        if (!parseInt(rounded))
             return '0';
-        else {
-            let prefix = partInt.substr(0, partInt.length - n);
-            input = prefix + '.' + partInt.substr(partInt.length - n) + partDec;
-            prefix = roundOff(input, 0, mode);
-            return (neg ? '-' : '') + prefix + (new Array(n + 1).join('0'));
-        }
+        return (neg ? '-' : '') + rounded + (new Array(n + 1).join('0'));
     }
 
 

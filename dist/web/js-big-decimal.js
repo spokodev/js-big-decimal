@@ -463,14 +463,16 @@ function roundOff(input, n, mode) {
     //handle case of -ve n: roundOff(12564,-2)=12600
     if (n < 0) {
         n = -n;
-        if (partInt.length <= n)
+        // left-pad so the last n integer digits sit below the rounding place
+        var padded = partInt.length < n ? new Array(n - partInt.length + 1).join('0') + partInt : partInt;
+        var prefix = padded.length > n ? padded.substr(0, padded.length - n) : '0';
+        input = prefix + '.' + padded.substr(padded.length - n) + (partDec || '');
+        // thread the sign through so directed modes round in the correct direction
+        prefix = roundOff((neg ? '-' : '') + input, 0, mode);
+        var rounded = prefix[0] === '-' ? prefix.substr(1) : prefix;
+        if (!parseInt(rounded))
             return '0';
-        else {
-            var prefix = partInt.substr(0, partInt.length - n);
-            input = prefix + '.' + partInt.substr(partInt.length - n) + partDec;
-            prefix = roundOff(input, 0, mode);
-            return (neg ? '-' : '') + prefix + (new Array(n + 1).join('0'));
-        }
+        return (neg ? '-' : '') + rounded + (new Array(n + 1).join('0'));
     }
     // handle case when integer output is desired
     if (n == 0) {
